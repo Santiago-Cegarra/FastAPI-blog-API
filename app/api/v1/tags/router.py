@@ -4,7 +4,8 @@ from app.api.v1.tags.schemas import TagCreate, TagPublic
 from app.core.db import get_connection_db
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-from app.core.security import get_current_user
+from app.core.security import get_current_user, require_user, require_editor, require_admin # noqa
+from app.models.users import User
 
 
 router = APIRouter(prefix="/tags", tags=["tags"])
@@ -37,7 +38,7 @@ def list_tags(
 def create_tags(
     tag: TagCreate,
     db: Session = Depends(get_connection_db),
-    user=Depends(get_current_user)
+    _editor: User = Depends(require_editor)
 ):
     repository = TagRepository(db)
     try:
@@ -61,7 +62,7 @@ def update_tag(
     tag_id: int,
     db: Session = Depends(get_connection_db),
     name: str | None = None,
-    user=Depends(get_current_user)
+    _editor: User = Depends(require_editor)
 ):
     repository = TagRepository(db)
     tag = repository.update_tag(id=tag_id, name=name)
@@ -83,7 +84,7 @@ def update_tag(
 def delete_tag(
     tag_id: int,
     db: Session = Depends(get_connection_db),
-    user=Depends(get_current_user)
+    _editor: User = Depends(require_admin)
 ):
     repository = TagRepository(db)
     tag_exists = repository.delete_tag(tag_id)
@@ -100,7 +101,7 @@ def delete_tag(
 @router.get("/popular_tag")
 def most_popular_tag(
     db: Session = Depends(get_connection_db),
-    user=Depends(get_current_user)
+    _user=Depends(require_user)
 ):
     repository = TagRepository(db)
     result = repository.most_popular_tag()

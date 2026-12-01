@@ -34,8 +34,8 @@ class UserRepository:
         return user
 
     def set_role(self, user: User, role: str) -> User:
-        user.role = role
+        user.role = role.strip().lower()
         self.db.add(user)
-        self.db.refresh(user)
+        self.db.flush()
 
         return user

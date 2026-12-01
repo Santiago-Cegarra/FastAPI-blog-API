@@ -6,7 +6,8 @@ from app.core.db import Base
 from datetime import datetime
 
 if TYPE_CHECKING:
-    from .author import AuthorORM
+    from .category import CategoryORM
+    from .users import User
     from .tags import TagsORM
 
 post_tags = Table(
@@ -41,12 +42,26 @@ class PostORM(Base):
         nullable=True
     )
 
-    created_at: Mapped[datetime] = mapped_column(DateTime,
-                                                 default=datetime.utcnow)
-    author_id: Mapped[Optional[int]] = mapped_column(ForeignKey("authors.id"))
-    author: Mapped[Optional["AuthorORM"]] = relationship(
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow
+    )
+
+    users_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"))
+    user: Mapped[Optional["User"]] = relationship(
         back_populates="posts"
     )
+
+    category_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("categories.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True
+    )
+    category: Mapped[Optional["CategoryORM"]] = relationship(
+        "CategoryORM",
+        back_populates="posts",
+    )
+
     tags: Mapped[List["TagsORM"]] = relationship(
         secondary="post_tags",
         back_populates="posts",
