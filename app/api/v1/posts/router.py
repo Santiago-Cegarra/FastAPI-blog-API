@@ -24,12 +24,12 @@ def list_posts(
         pattern=r"^[a-zA-Z]+$",
     ),
     limit: int = Query(
-        10, ge=1, le=50, description="Results " "returned(1-50)" # noqa
+        10, ge=1, le=50, description="Results " "returned(1-50)"
     ),
-    offset: int = Query(0, ge=0, description="Offset from"),  # noqa
+    offset: int = Query(0, ge=0, description="Offset from"),
     order_by: Literal["id", "title"] = Query("id", description="Order field"),  # noqa
     direction: Literal["asc", "desc"] = Query(
-        "asc", description="Direction Order"  # noqa
+        "asc", description="Direction Order"
     ),
     db: Session = Depends(get_connection_db)
 ):
@@ -38,32 +38,38 @@ def list_posts(
     total, items = repository.search(query, order_by, direction,
                                      page, limit)
     total_pages = ceil(total/limit) if total > 0 else False
-    return PaginatedPost(page=page,
-                         per_page=limit,
-                         total=total,
-                         total_pages=total_pages,
-                         has_prev=offset > 0 and total > 0,
-                         has_next=(offset // limit)+1 < total_pages if
-                         total_pages > 0 else False,
-                         order_by=order_by,
-                         direction=direction,
-                         search=query,
-                         items=items)
+
+    return PaginatedPost(
+        page=page,
+        per_page=limit,
+        total=total,
+        total_pages=total_pages,
+        has_prev=offset > 0 and total > 0,
+        has_next=(offset // limit)+1 < total_pages if
+        total_pages > 0 else False,
+        order_by=order_by,
+        direction=direction,
+        search=query,
+        items=items
+    )
 
 
 @router.get("/{post_id}", response_model=Union[PostPublic, PostSummary],
             response_description="Post Not Found")
-def get_post_by_id(post_id: int = Path(
-
-    ...,
-    gt=0,
-    title="Post ID",
-    description="Integer Post ID (non-negative)",
-    examples=1
-    ), include_content: bool | None = Query(default=True,
-                                            description="queryparam"),
+def get_post_by_id(
+    post_id: int = Path(
+        ...,
+        gt=0,
+        title="Post ID",
+        description="Integer Post ID (non-negative)",
+        examples=1
+    ),
+    include_content: bool | None = Query(
+        default=True,
+        description="queryparam"
+    ),
     db: Session = Depends(get_connection_db)
-     ):
+):
 
     repository = PostRepository(db)
     post = repository.get_by_id(post_id)
@@ -92,10 +98,12 @@ def filter_by_tags(
              response_description="Post Created Succesfully",
              status_code=status.HTTP_201_CREATED,
              response_model_exclude_unset=True)
-def create_post(post: Annotated[PostCreate, Depends(PostCreate.as_form)],
-                image: Optional[UploadFile] = File(None),
-                db: Session = Depends(get_connection_db),
-                user=Depends(get_current_user)):
+def create_post(
+    post: Annotated[PostCreate, Depends(PostCreate.as_form)],
+    image: Optional[UploadFile] = File(None),
+    db: Session = Depends(get_connection_db),
+    user=Depends(get_current_user)
+):
 
     repository = PostRepository(db)
     saved = None
@@ -109,8 +117,10 @@ def create_post(post: Annotated[PostCreate, Depends(PostCreate.as_form)],
             content=post.content,
             author=user,
             tags=[tag.model_dump() for tag in post.tags],
+            category_id=post.category_id,
             image_url=image_url
         )
+
         db.commit()
         db.refresh(new_post)
         return new_post
@@ -127,9 +137,12 @@ def create_post(post: Annotated[PostCreate, Depends(PostCreate.as_form)],
 @router.put("{post_id}", response_model=PostPublic,
             response_description="Post Updated Succesfully",
             response_model_exclude_none=True)
-def update_post_by_id(post_id: int, data: postUpdate,
-                      db: Session = Depends(get_connection_db),
-                      user=Depends(get_current_user)):
+def update_post_by_id(
+    post_id: int,
+    data: postUpdate,
+    db: Session = Depends(get_connection_db),
+    user=Depends(get_current_user)
+):
     repository = PostRepository(db)
     post = repository.get_by_id(post_id)
     if not post:
@@ -148,9 +161,11 @@ def update_post_by_id(post_id: int, data: postUpdate,
 
 
 @router.delete("/{post_id}")
-def delete_by_id(post_id: int,
-                 db: Session = Depends(get_connection_db),
-                 user=Depends(get_current_user)):
+def delete_by_id(
+    post_id: int,
+    db: Session = Depends(get_connection_db),
+    user=Depends(get_current_user)
+):
     repository = PostRepository(db)
     post = repository.get_by_id(post_id)
 

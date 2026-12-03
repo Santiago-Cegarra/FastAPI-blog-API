@@ -78,8 +78,8 @@ class PostRepository:
             self,
             title: str,
             content: str,
-            category_id: Optional[int],
             tags: List[dict],
+            category_id: Optional[int],
             image_url: str,
             author: User = Depends(get_current_user),
     ) -> PostORM:

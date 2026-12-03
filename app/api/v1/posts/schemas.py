@@ -5,6 +5,8 @@ from fastapi import Form
 from app.api.v1.auth.schemas import UserPublic
 from app.api.v1.categories.schemas import CategoryPublic
 
+banned_words = ["slut", "bitch", "nigga", "example", "spam"]
+
 
 class Author(BaseModel):
     name: str = Field(
