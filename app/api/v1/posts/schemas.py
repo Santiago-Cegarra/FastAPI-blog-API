@@ -70,7 +70,7 @@ class PostCreate(BaseModel):
         cls,
         title: Annotated[str, Form(min_length=3)],
         content: Annotated[str, Form(min_length=10)],
-        category_id: Annotated[Optional[int], Form(ge=1)],
+        category_id: Annotated[Optional[int], Form(ge=1)] = None,
         tags: Annotated[Optional[List[str]], Form()] = None,
     ):
         raw_tags: List[str] = []

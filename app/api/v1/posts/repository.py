@@ -103,7 +103,6 @@ class PostRepository:
             post.tags.append(tag_obj)
         self.db.add(post)
         self.db.flush()
-        self.db.refresh(post)
         return post
 
     def update_post(self, post: PostORM, updates: dict) -> PostORM:

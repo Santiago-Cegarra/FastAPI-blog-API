@@ -115,10 +115,10 @@ def create_post(
         new_post = repository.create_post(
             title=post.title,
             content=post.content,
-            author=user,
             tags=[tag.model_dump() for tag in post.tags],
             category_id=post.category_id,
-            image_url=image_url
+            image_url=image_url,
+            author=user
         )
 
         db.commit()
