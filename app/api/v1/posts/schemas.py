@@ -1,7 +1,9 @@
 from pydantic import BaseModel, Field, field_validator, EmailStr, ConfigDict
 from typing import Optional, List, Literal, Annotated
 from fastapi import Form
-banned_words = ["example", "example", "example", "example", "spam"]
+
+from app.api.v1.auth.schemas import UserPublic
+from app.api.v1.categories.schemas import CategoryPublic
 
 
 class Author(BaseModel):
@@ -29,9 +31,10 @@ class PostBase(BaseModel):
     title: str
     content: str
     tags: Optional[List[Tag]] = Field(default_factory=list) # Create list for every object # NOQA
-    author: Optional[Author] = None
+    user: Optional[UserPublic] = None
     image_url: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
+    category: Optional[CategoryPublic] = None
 
 
 class PostCreate(BaseModel):
@@ -50,7 +53,7 @@ class PostCreate(BaseModel):
         examples=["A description of a post"]
     )
     tags: List[Tag] = Field(default_factory=list)
-    # author: Author = None
+    category_id: Optional[int] = None
 
     @field_validator("title")
     @classmethod
@@ -65,6 +68,7 @@ class PostCreate(BaseModel):
         cls,
         title: Annotated[str, Form(min_length=3)],
         content: Annotated[str, Form(min_length=10)],
+        category_id: Annotated[Optional[int], Form(ge=1)],
         tags: Annotated[Optional[List[str]], Form()] = None,
     ):
         raw_tags: List[str] = []
@@ -81,6 +85,7 @@ class PostCreate(BaseModel):
         return cls(
             title=title,
             content=content,
+            category_id=category_id,
             tags=tag_objs
         )
 

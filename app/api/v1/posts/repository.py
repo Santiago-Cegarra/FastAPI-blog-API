@@ -1,7 +1,9 @@
 from math import ceil
+from fastapi import Depends
 from sqlalchemy.orm import Session, selectinload, joinedload
 from sqlalchemy import select, func
 from typing import Optional, List, Tuple
+from app.core.security import get_current_user
 from app.models import PostORM, TagsORM, User
 
 
@@ -44,7 +46,7 @@ class PostRepository:
         post_list = (
             select(PostORM).options(
                 selectinload(PostORM.tags),
-                joinedload(PostORM.author)
+                joinedload(PostORM.user)
             ).where(PostORM.tags.any(
                 func.lower(TagsORM.tag_name).in_(
                     normalized_tags_name)
@@ -58,12 +60,7 @@ class PostRepository:
         author_obj = self.db.execute(
                 select(User).where(User.email == email)
             ).scalar_one_or_none()
-        if author_obj:
-            return author_obj
-        author_obj = User(name=name,
-                          email=email)
-        self.db.add(author_obj)
-        self.db.flush()
+
         return author_obj
 
     def ensure_tags(self, name: str) -> TagsORM:
@@ -77,18 +74,30 @@ class PostRepository:
         self.db.flush()
         return tag_obj
 
-    def create_post(self, title: str, content: str,
-                    author: Optional[dict], tags: List[dict],
-                    image_url: str) -> PostORM:
+    def create_post(
+            self,
+            title: str,
+            content: str,
+            category_id: Optional[int],
+            tags: List[dict],
+            image_url: str,
+            author: User = Depends(get_current_user),
+    ) -> PostORM:
+
         author_obj = None
         if author:
-            author_obj = self.ensure_author(author['username'],
-                                            author['email'])
-        post = PostORM(title=title,
-                       content=content,
-                       image_url=image_url,
-                       author=author_obj
-                       )
+            author_obj = self.ensure_author(
+                author.full_name,
+                author.email
+            )
+        post = PostORM(
+            title=title,
+            content=content,
+            image_url=image_url,
+            user=author_obj,
+            category_id=category_id
+        )
+
         for tag in tags:
             tag_obj = self.ensure_tags(tag["tag_name"])
             post.tags.append(tag_obj)
