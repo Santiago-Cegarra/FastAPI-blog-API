@@ -82,7 +82,7 @@ def seed_categories(db: Session) -> None:
         for data in CATEGORIES:
             obj = _category_by_slug(db, data["slug"])
             if obj:
-                if obj. != data["name"]:
+                if obj.name != data["name"]:
                     obj.name = data["name"]
                     db.add()
             else:
@@ -98,10 +98,17 @@ def seed_tags(db: Session) -> None:
             obj = _tag_by_name(db, data["tag_name"])
             if obj:
                 if obj.tag_name != data["tag_name"]:
-                    obj.tag_name= data["tag_name"]
+                    obj.tag_name = data["tag_name"]
                     db.add()
             else:
                 db.add(TagsORM(tag_name=data["tag_name"]))
+
+
+def run_all() -> None:
+    with SessionLocal() as db:
+        seed_users(db)
+        seed_categories(db)
+        seed_tags(db)
 
 
 def run_tags() -> None:
